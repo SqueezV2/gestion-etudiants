@@ -2,6 +2,7 @@ package com.universite.gestion.controller;
 
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,14 +35,17 @@ public class EtudiantController {
 
     // 3. CREATE : ajouter un nouvel étudiant
     @PostMapping
-    public ResponseEntity<Etudiant> creer(@RequestBody Etudiant etudiant) {
+    public ResponseEntity<Etudiant> creer(@Valid @RequestBody Etudiant etudiant) {
+        if (repository.existsByEmail(etudiant.getEmail())) {
+            throw new IllegalArgumentException("Cet email est déjà utilisé");
+        }
         Etudiant sauvegarde = repository.save(etudiant);
         return ResponseEntity.status(HttpStatus.CREATED).body(sauvegarde);
     }
 
     // 4. UPDATE : modifier un étudiant existant
     @PutMapping("/{id}")
-    public ResponseEntity<Etudiant> modifier(@PathVariable Long id, @RequestBody Etudiant details) {
+    public ResponseEntity<Etudiant> modifier(@PathVariable Long id, @Valid @RequestBody Etudiant details) {
         return repository.findById(id)
                 .map(etudiant -> {
                     etudiant.setNom(details.getNom());
