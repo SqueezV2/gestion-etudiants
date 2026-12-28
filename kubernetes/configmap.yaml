@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: etudiants
+data:
+  DB_URL: jdbc:postgresql://db:5432/universite

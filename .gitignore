@@ -33,7 +33,16 @@ build/
 .vscode/
 
 .env
-target/
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
 *.log
-.idea/
-.vscode/
+secret.local.yaml
+
+# Données et preuves locales UniFlow
+/etudiant.json
+/preuves/

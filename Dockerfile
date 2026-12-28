@@ -19,7 +19,11 @@ FROM eclipse-temurin:21-jre-jammy AS runtime
 WORKDIR /app
 
 # Créer un utilisateur non privilégié
-RUN useradd --system --uid 10001 appuser
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 appuser \
+    && useradd --system --uid 10001 --gid 10001 appuser
 
 # Copier uniquement le JAR produit par le stage précédent
 COPY --from=build --chown=10001:10001 /build/target/*.jar /app/app.jar

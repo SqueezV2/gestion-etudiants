@@ -105,15 +105,15 @@ jobs:
           memory: 4096m
       - name: Créer l'espace de noms et le secret
         run: |
-          kubectl apply -f k8s/00-namespace.yaml
+          kubectl apply -f kubernetes/namespace.yaml
           kubectl -n etudiants create secret generic db-credentials \
             --from-literal=POSTGRES_DB=universite \
             --from-literal=POSTGRES_USER=appuser \
             --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
       - name: Déployer les manifestes
         run: |
-          kubectl apply -f k8s/
-          kubectl -n etudiants set image deployment/web web="$IMAGE"
+          kubectl apply -f kubernetes/configmap.yaml -f kubernetes/postgres-service.yaml -f kubernetes/postgres-statefulset.yaml -f kubernetes/service.yaml
+          kubectl set image -f kubernetes/deployment.yaml web="$IMAGE" --local -o yaml | kubectl apply -f -
       - name: Attendre le déploiement
         run: |
           kubectl -n etudiants rollout status statefulset/db --timeout=180s
