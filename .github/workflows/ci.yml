@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      - name: Tests unitaires JUnit 5
+        run: mvn -B -Pjunit5 test
       - name: Tests JUnit
         run: mvn -B test -Dtest='!RunCucumberTest'
 
