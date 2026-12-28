@@ -2,9 +2,11 @@ package com.universite.gestion.controller;
 
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
+import com.universite.gestion.service.ConflitException;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,49 +21,40 @@ public class EtudiantController {
         this.repository = repository;
     }
 
-    // 1. READ : afficher tous les étudiants
     @GetMapping
-    public List<Etudiant> lister() {
-        return repository.findAll();
+    public List<Etudiant> lister(@RequestParam(defaultValue = "") String nom,
+                                 @RequestParam(required = false) Long formationId) {
+        return repository.rechercher(nom, formationId);
     }
 
-    // 2. READ : afficher un étudiant par son identifiant
     @GetMapping("/{id}")
-    public ResponseEntity<Etudiant> chercher(@PathVariable Long id) {
+    public Etudiant chercher(@PathVariable Long id) {
         return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new EntityNotFoundException("Étudiant introuvable"));
     }
 
-    // 3. CREATE : ajouter un nouvel étudiant
     @PostMapping
-    public ResponseEntity<Etudiant> creer(@Valid @RequestBody Etudiant etudiant) {
-        if (repository.existsByEmail(etudiant.getEmail())) {
-            throw new IllegalArgumentException("Cet email est déjà utilisé");
+    @ResponseStatus(HttpStatus.CREATED)
+    public Etudiant creer(@Valid @RequestBody Etudiant details) {
+        if (repository.existsByEmail(details.getEmail())) {
+            throw new ConflitException("Cet email est déjà utilisé");
         }
-        Etudiant sauvegarde = repository.save(etudiant);
-        return ResponseEntity.status(HttpStatus.CREATED).body(sauvegarde);
+        return repository.save(details);
     }
 
-    // 4. UPDATE : modifier un étudiant existant
     @PutMapping("/{id}")
-    public ResponseEntity<Etudiant> modifier(@PathVariable Long id, @Valid @RequestBody Etudiant details) {
-        return repository.findById(id)
-                .map(etudiant -> {
-                    etudiant.setNom(details.getNom());
-                    etudiant.setEmail(details.getEmail());
-                    return ResponseEntity.ok(repository.save(etudiant));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    @Transactional
+    public Etudiant modifier(@PathVariable Long id, @Valid @RequestBody Etudiant details) {
+        Etudiant etudiant = chercher(id);
+        etudiant.setNom(details.getNom());
+        etudiant.setEmail(details.getEmail());
+        return etudiant;
     }
 
-    // 5. DELETE : supprimer un étudiant
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
-        if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        repository.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void supprimer(@PathVariable Long id) {
+        repository.delete(chercher(id));
     }
 }
