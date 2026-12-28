@@ -1,7 +1,10 @@
-.git
-.gitignore
-.env
-.idea
-.vscode
-target
-*.log
+**
+!pom.xml
+!src/
+!src/**
+**/.env*
+**/secrets/
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
