@@ -74,9 +74,12 @@ public class UiSteps {
 
     @Alors("l'étudiant {string} apparaît dans la liste affichée")
     public void lEtudiantApparait(String nom) {
-        attendre().until(d -> d.findElements(By.cssSelector("#liste .etudiant"))
-                .stream().anyMatch(li -> li.getText().contains(nom)));
+        attendre()
+                .ignoring(org.openqa.selenium.StaleElementReferenceException.class)
+                .until(d -> d.findElements(By.cssSelector("#liste .etudiant"))
+                        .stream().anyMatch(li -> li.getText().contains(nom)));
     }
+
 
     @Alors("l'étudiant ajouté apparaît dans la liste affichée")
     public void lEtudiantAjouteApparait() {
