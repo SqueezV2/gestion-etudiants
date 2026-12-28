@@ -1,7 +1,9 @@
 package com.universite.gestion.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
@@ -9,15 +11,18 @@ import jakarta.validation.constraints.NotBlank;
 public class Etudiant {
 
     @Id
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank(message = "Le nom est obligatoire")
+    @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String nom;
 
     @NotBlank(message = "L'email est obligatoire")
     @Email(message = "L'email est invalide")
+    @Size(max = 150)
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
